@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HXH Inversiones S.A.S — Calculadora</title>
+  <style>
+    :root{
+      /* Paleta sobria clara (sin degradados) */
+      --bg: #d7d3cb;          /* piedra */
+      --panel: #eeebe4;       /* carcasa calc */
+      --panel2:#f6f3ee;       /* panel interno */
+      --border:#b8b2a7;
+      --shadow: 0 18px 40px rgba(40,35,28,.18);
+
+      --text:#1f2328;
+      --muted:#5c5f63;
+
+      /* acento elegante, no neón */
+      --accent:#2f6f88;       /* teal sobrio */
+      --accent2:#244c5c;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg); /* SIN gradient */
+      padding: 16px 12px 26px;
+    }
+    .wrap{ max-width: 1040px; margin: 0 auto; }
+
+    /* ====== Top (Calculadora física) ====== */
+    .calcShell{
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .calcTop{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid rgba(0,0,0,.08);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:0;
+    }
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      background: var(--panel2);
+      border: 1px solid rgba(0,0,0,.10);
+      display:grid;place-items:center;
+      font-weight: 900;
+      letter-spacing:.08em;
+      color: var(--accent2);
+      user-select:none;
+      flex:0 0 auto;
+    }
+    .btxt{ min-width:0; }
+    .btxt .h{
+      font-weight: 900;
+      font-size: 14px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .btxt .s{
+      margin-top:4px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .pill{
+      padding: 9px 10px;
+      background: var(--panel2);
+      border: 1px solid rgba(0,0,0,.10);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex:0 0 auto;
+    }
+
+    .calcBody{
+      padding: 14px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 920px){
+      .calcBody{ grid-template-columns: 1.05fr .95fr; align-items:start; }
+    }
+
+    /* Pantalla tipo calculadora */
+    .display{
+      background: #dfe6d3; /* pantalla LCD suave */
+      border: 1px solid rgba(0,0,0,.14);
+      border-radius: 16px;
+      padding: 12px 12px 10px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.55);
+    }
+    .displayTop{
+      display:flex; justify-content:space-between; gap:10px; align-items:center;
+      margin-bottom: 8px;
+      color: rgba(0,0,0,.55);
+      font-size: 12px;
+    }
+    .displayMain{
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: .2px;
+      text-align: right;
+      color: #1c2a1f;
+      padding: 6px 2px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .displaySub{
+      margin-top: 8px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .miniStat{
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(0,0,0,.10);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .miniStat .t{
+      font-size: 11px;
+      color: rgba(0,0,0,.55);
+      display:flex; justify-content:space-between; gap:8px;
+      margin-bottom: 5px;
+    }
+    .miniStat .v{
+      font-family: var(--mono);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #1c2a1f;
+      font-size: 14px;
+      text-align:right;
+    }
+
+    /* Teclado calc */
+    .pad{
+      background: var(--panel2);
+      border: 1px solid rgba(0,0,0,.10);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .gridPad{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .key{
+      appearance:none;
+      border: 1px solid rgba(0,0,0,.12);
+      background: #fbfaf7;
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-weight: 900;
+      font-family: var(--sans);
+      color: var(--text);
+      box-shadow: 0 2px 0 rgba(0,0,0,.08);
+      cursor: pointer;
+      user-select:none;
+    }
+    .key:active{ transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+    .key.small{ font-weight: 800; color: rgba(0,0,0,.70); }
+    .key.accent{
+      background: #e9f1f3;
+      border-color: rgba(47,111,136,.30);
+      color: var(--accent2);
+    }
+    .key.dark{
+      background: #efece6;
+      color: rgba(0,0,0,.75);
+    }
+    .key.wide{
+      grid-column: span 2;
+    }
+
+    /* Inputs integrados como “teclas” */
+    .inputs{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 520px){
+      .inputs{ grid-template-columns: 1fr 1fr; }
+    }
+    .field{
+      background: #fbfaf7;
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 14px;
+      padding: 10px 10px;
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+    }
+    .field label{
+      font-size: 11.5px;
+      color: rgba(0,0,0,.60);
+      font-weight: 800;
+    }
+    .fieldRow{
+      display:flex; align-items:center; gap:8px;
+    }
+    .field input, .field select{
+      width:100%;
+      border:0; outline:0;
+      background: transparent;
+      font-weight: 900;
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--sans);
+    }
+    input[type="date"]{ color-scheme: light; }
+    .suffix{
+      font-size: 11px;
+      font-weight: 900;
+      color: rgba(0,0,0,.55);
+      border: 1px solid rgba(0,0,0,.10);
+      background: rgba(0,0,0,.03);
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex:0 0 auto;
+    }
+
+    /* ====== Abajo (lista días normal) ====== */
+    .below{
+      margin-top: 12px;
+      background: rgba(255,255,255,.35);
+      border: 1px solid rgba(0,0,0,.10);
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(40,35,28,.10);
+      overflow:hidden;
+    }
+    .belowHd{
+      padding: 12px 14px;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      border-bottom: 1px solid rgba(0,0,0,.08);
+      background: rgba(255,255,255,.30);
+    }
+    .belowHd .t{ font-weight: 950; }
+    .belowHd .r{ color: rgba(0,0,0,.60); font-size: 12px; font-family: var(--mono); }
+
+    .tableWrap{ background: rgba(255,255,255,.35); }
+    .tableScroll{
+      overflow-x:auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table{
+      width:100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td{
+      padding: 10px 12px;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      font-size: 13px;
+    }
+    th{
+      text-align:left;
+      font-size: 12px;
+      color: rgba(0,0,0,.60);
+      background: rgba(255,255,255,.35);
+      position: sticky;
+      top: 0;
+    }
+    tbody tr:last-child td{ border-bottom:0; }
+    .mutedRow{ color: rgba(0,0,0,.55); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- CALCULADORA FÍSICA (arriba) -->
+    <section class="calcShell">
+      <div class="calcTop">
+        <div class="brand">
+          <div class="logo">HXH</div>
+          <div class="btxt">
+            <div class="h">HXH Inversiones S.A.S</div>
+            <div class="s">Calculadora • x3.40 fijo • Reparto</div>
+          </div>
+        </div>
+        <div class="pill" id="nowPill">—</div>
+      </div>
+
+      <div class="calcBody">
+        <!-- Pantalla -->
+        <div>
+          <div class="display">
+            <div class="displayTop">
+              <span id="modeSmall">Con inversión</span>
+              <span id="daysSmall">0 días</span>
+            </div>
+
+            <!-- Display principal: TOTAL CICLO (FIJO) -->
+            <div class="displayMain" id="displayMain">—</div>
+
+            <div class="displaySub">
+              <div class="miniStat">
+                <div class="t"><span>Inversionista</span><span>COP</span></div>
+                <div class="v" id="miniInvestor">—</div>
+              </div>
+              <div class="miniStat">
+                <div class="t"><span>Socios</span><span>COP</span></div>
+                <div class="v" id="miniPartners">—</div>
+              </div>
+              <div class="miniStat">
+                <div class="t"><span>Cada socio</span><span>COP</span></div>
+                <div class="v" id="miniEach">—</div>
+              </div>
+              <div class="miniStat">
+                <div class="t"><span>Multiplicador</span><span>x</span></div>
+                <div class="v">3.40</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inputs (como panel) -->
+          <div class="inputs">
+            <div class="field">
+              <label>Modo</label>
+              <div class="fieldRow">
+                <select id="mode">
+                  <option value="investment" selected>Con inversión</option>
+                  <option value="private">Capital privado</option>
+                </select>
+                <span class="suffix">tipo</span>
+              </div>
+            </div>
+
+            <div class="field" id="invField">
+              <label>% inversionista</label>
+              <div class="fieldRow">
+                <input id="invExtra" inputmode="decimal" value="70" />
+                <span class="suffix">%</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Monto base</label>
+              <div class="fieldRow">
+                <input id="capital" inputmode="numeric" placeholder="Ej: 2.000.000" />
+                <span class="suffix">COP</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Fechas</label>
+              <div class="fieldRow" style="gap:10px; flex-wrap:wrap;">
+                <input id="startDate" type="date" style="min-width: 160px;" />
+                <input id="endDate" type="date" style="min-width: 160px;" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Teclado -->
+        <div class="pad">
+          <div class="gridPad">
+            <button class="key small dark" type="button" id="btnReset">AC</button>
+            <button class="key small dark" type="button" id="btn20">+20d</button>
+            <button class="key small dark" type="button" id="btn30">+30d</button>
+            <button class="key small accent" type="button" id="btnMode">Modo</button>
+
+            <button class="key" type="button" data-add="100000">+100k</button>
+            <button class="key" type="button" data-add="500000">+500k</button>
+            <button class="key" type="button" data-add="1000000">+1M</button>
+            <button class="key accent" type="button" id="btnCalc">=</button>
+
+            <button class="key" type="button" data-pct="50">50%</button>
+            <button class="key" type="button" data-pct="70">70%</button>
+            <button class="key" type="button" data-pct="80">80%</button>
+            <button class="key small dark" type="button" id="btnCopy">Copiar</button>
+
+            <button class="key wide" type="button" data-set="1000000">1.000.000</button>
+            <button class="key wide" type="button" data-set="2000000">2.000.000</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LISTA DÍAS (abajo normal) -->
+    <section class="below">
+      <div class="belowHd">
+        <div class="t">Detalle por día</div>
+        <div class="r" id="detailLbl">—</div>
+      </div>
+
+      <div class="tableWrap">
+        <div class="tableScroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:62px">Día</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th id="thInv">Inversionista</th>
+                <th>Socios</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr class="mutedRow"><td colspan="5">Ingresa monto y fechas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+  // ========= CONFIG =========
+  const RET_X = 3.40; // fijo
+  const $ = (id) => document.getElementById(id);
+
+  // ========= Helpers =========
+  function fmtCOP(n){
+    if(!Number.isFinite(n)) n = 0;
+    return n.toLocaleString("es-CO", { maximumFractionDigits: 0 });
+  }
+  function parseCOP(str){
+    const clean = String(str ?? "").replace(/[^\d]/g, "");
+    return clean ? Number(clean) : 0;
+  }
+  function parseNum(str, fallback=0){
+    const s = String(str ?? "").trim().replace(",", ".");
+    const n = Number(s);
+    return Number.isFinite(n) ? n : fallback;
+  }
+  function toISODate(d){
+    const z = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+    return z.toISOString().slice(0,10);
+  }
+  function addDays(date, days){
+    const d = new Date(date);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+  function diffDays(a, b){
+    const ms = 24*60*60*1000;
+    const da = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    const db = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((db - da) / ms);
+  }
+
+  function updateNow(){
+    const d = new Date();
+    const date = d.toLocaleDateString("es-CO", { year:"numeric", month:"short", day:"2-digit" });
+    const time = d.toLocaleTimeString("es-CO", { hour:"2-digit", minute:"2-digit" });
+    $("nowPill").textContent = `${date} • ${time}`;
+  }
+  setInterval(updateNow, 1000); updateNow();
+
+  function formatCapital(){
+    const n = parseCOP($("capital").value);
+    $("capital").value = n ? fmtCOP(n) : "";
+  }
+
+  // ========= Modelo (SEPARADO) =========
+  function calcularTotalesFijos(){
+    const capital = parseCOP($("capital").value);
+    const mode = $("mode").value; // investment | private
+    const invPct = parseNum($("invExtra").value, 70);
+    const invFactor = 1 + (invPct/100);
+
+    const total = capital * RET_X;
+    const inversionista = (mode === "investment") ? (capital * invFactor) : 0;
+    const socios = total - inversionista;
+    const cadaSocio = socios / 2;
+
+    return { capital, mode, invPct, total, inversionista, socios, cadaSocio };
+  }
+
+  function calcularDias(){
+    const startVal = $("startDate").value;
+    const endVal = $("endDate").value;
+    if(!startVal || !endVal) return 0;
+
+    const start = new Date(startVal + "T00:00:00");
+    const end = new Date(endVal + "T00:00:00");
+    return diffDays(start, end);
+  }
+
+  function renderTotalesFijos(t){
+    // UI modo
+    const isInv = (t.mode === "investment");
+    $("modeSmall").textContent = isInv ? "Con inversión" : "Capital privado";
+    $("invField").style.display = isInv ? "" : "none";
+    $("thInv").textContent = isInv ? "Inversionista" : "—";
+
+    // Totales (NO dependen de fechas)
+    if(!t.capital){
+      $("displayMain").textContent = "—";
+      $("miniInvestor").textContent = "—";
+      $("miniPartners").textContent = "—";
+      $("miniEach").textContent = "—";
+      return;
+    }
+    $("displayMain").textContent = fmtCOP(t.total);                       // fijo
+    $("miniInvestor").textContent = isInv ? fmtCOP(t.inversionista) : "—";
+    $("miniPartners").textContent = fmtCOP(t.socios);
+    $("miniEach").textContent = fmtCOP(t.cadaSocio);
+  }
+
+  function renderTablaDiaria(t, days){
+    // days solo afecta la tabla y labels de días
+    $("daysSmall").textContent = days > 0 ? `${days} días` : "0 días";
+    $("detailLbl").textContent = (t.capital && days > 0) ? `${days} días • x${RET_X.toFixed(2)}` : "—";
+
+    const tbody = $("tbody");
+
+    if(!t.capital || days <= 0){
+      tbody.innerHTML = `<tr class="mutedRow"><td colspan="5">Ingresa monto y fechas válidas.</td></tr>`;
+      return;
+    }
+
+    const startVal = $("startDate").value;
+    const start = new Date(startVal + "T00:00:00");
+
+    // Proyección compuesta para llegar a x3.40 en N días
+    const dailyFactor = Math.pow(RET_X, 1/days);
+
+    let rows = "";
+    for(let i=1; i<=days; i++){
+      const date = addDays(start, i);
+      const dateStr = date.toLocaleDateString("es-CO", { year:"numeric", month:"short", day:"2-digit" });
+
+      const totalDia = t.capital * Math.pow(dailyFactor, i);
+      const sociosDia = totalDia - t.inversionista;
+
+      rows += `
+        <tr>
+          <td>${i}</td>
+          <td>${dateStr}</td>
+          <td>${fmtCOP(totalDia)}</td>
+          <td>${t.mode === "investment" ? fmtCOP(t.inversionista) : "—"}</td>
+          <td>${fmtCOP(sociosDia)}</td>
+        </tr>`;
+    }
+    tbody.innerHTML = rows;
+  }
+
+  // ========= Control de renders =========
+  // A) Cambios que afectan TOTales (capital, modo, %)
+  function recalcAll(){
+    const t = calcularTotalesFijos();
+    const days = calcularDias();
+    renderTotalesFijos(t);
+    renderTablaDiaria(t, days);
+  }
+
+  // B) Cambios SOLO de fechas: NO tocar totales, solo tabla
+  function recalcTableOnly(){
+    const t = calcularTotalesFijos(); // lee el estado actual (totales ya correctos)
+    const days = calcularDias();
+    // IMPORTANTe: no re-render de totales para evitar "bailes" visuales
+    renderTablaDiaria(t, days);
+  }
+
+  // ========= Teclado “calc” =========
+  function setEndPlus(days){
+    const sVal = $("startDate").value;
+    if(!sVal) return;
+    const s = new Date(sVal + "T00:00:00");
+    $("endDate").value = toISODate(addDays(s, days));
+    recalcTableOnly(); // solo tabla
+  }
+
+  document.querySelectorAll("[data-add]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const add = Number(btn.getAttribute("data-add")) || 0;
+      const current = parseCOP($("capital").value);
+      $("capital").value = fmtCOP(current + add);
+      recalcAll();
+    });
+  });
+
+  document.querySelectorAll("[data-set]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const v = Number(btn.getAttribute("data-set")) || 0;
+      $("capital").value = fmtCOP(v);
+      recalcAll();
+    });
+  });
+
+  document.querySelectorAll("[data-pct]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      $("invExtra").value = String(btn.getAttribute("data-pct"));
+      recalcAll();
+    });
+  });
+
+  $("btn20").addEventListener("click", ()=> setEndPlus(20));
+  $("btn30").addEventListener("click", ()=> setEndPlus(30));
+
+  $("btnMode").addEventListener("click", ()=>{
+    $("mode").value = ($("mode").value === "investment") ? "private" : "investment";
+    recalcAll();
+  });
+
+  $("btnReset").addEventListener("click", ()=>{
+    $("capital").value = "";
+    $("invExtra").value = "70";
+    $("mode").value = "investment";
+    recalcAll();
+  });
+
+  $("btnCalc").addEventListener("click", recalcAll);
+
+  $("btnCopy").addEventListener("click", async ()=>{
+    const t = calcularTotalesFijos();
+    const days = calcularDias();
+    if(!t.capital || days <= 0) return;
+
+    const text =
+`HXH
+Modo: ${t.mode === "investment" ? "Inversión" : "Privado"}
+Capital: ${fmtCOP(t.capital)}
+Días: ${days}
+Total: ${fmtCOP(t.total)}
+Inversionista: ${t.mode === "investment" ? fmtCOP(t.inversionista) : "-"}
+Socios: ${fmtCOP(t.socios)}
+Cada socio: ${fmtCOP(t.cadaSocio)}`;
+
+    try{
+      await navigator.clipboard.writeText(text);
+      $("btnCopy").textContent = "OK";
+      setTimeout(()=> $("btnCopy").textContent = "Copiar", 900);
+    }catch{
+      alert(text);
+    }
+  });
+
+  // ========= Eventos =========
+  // Totales
+  $("mode").addEventListener("change", recalcAll);
+  $("capital").addEventListener("input", ()=>{ formatCapital(); recalcAll(); });
+  $("invExtra").addEventListener("input", recalcAll);
+
+  // Fechas SOLO tabla
+  $("startDate").addEventListener("change", recalcTableOnly);
+  $("endDate").addEventListener("change", recalcTableOnly);
+
+  // ========= Init =========
+  const today = new Date();
+  $("startDate").value = toISODate(today);
+  $("endDate").value = toISODate(addDays(today, 20));
+  $("endDate").min = toISODate(addDays(today, 1));
+
+  recalcAll();
+</script>
+</body>
+</html>
